@@ -18,11 +18,13 @@ const active = async req => {const secret=cookie(req);if(!secret||!/^[a-f0-9]{64
 export default async function handler(req,res){
   try{
     if(!process.env.SUPABASE_URL||!process.env.SUPABASE_SERVICE_ROLE_KEY)return response(res,503,{error:'Service is not configured'});
-    const action=req.query.action||'status';const now=dateParts();const minutes=now.hour*60+now.minute;const office=minutes>=1200&&minutes<1260;const issuing=minutes>=1140;
+    const action=req.query.action||'status';const now=dateParts();const minutes=now.hour*60+now.minute;const office=minutes>=1200&&minutes<1260;const issuing=minutes>=1140&&minutes<1260;
     if(req.method==='GET'&&action==='status'){
+      if(office) await api('rpc/call_next_queue_ticket','POST','',{});
       const [tickets,wall,mine]=await Promise.all([api('queue_tickets','GET','?select=number,status,issued_at,called_at&order=number.asc'),api('queue_sentences','GET','?status=eq.approved&select=sentence,created_at&order=created_at.asc&limit=100'),active(req)]);
       const today=`${now.year}-${String(now.month).padStart(2,'0')}-${String(now.day).padStart(2,'0')}`;
-      return response(res,200,{officeOpen:office,ticketsOpen:issuing,issuedToday:tickets.filter(t=>new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(t.issued_at))===today).length,waiting:tickets.filter(t=>t.status==='waiting').length,nowServing:tickets.filter(t=>t.status==='called'&&Date.now()-new Date(t.called_at).getTime()<60000).at(-1)?.number||null,mine,wall});
+      const localDate=t=>Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(t)).filter(p=>p.type!=='literal').map(p=>[p.type,Number(p.value)]));
+      return response(res,200,{officeOpen:office,ticketsOpen:issuing,issuedToday:tickets.filter(t=>{const d=localDate(t.issued_at);return `${d.year}-${String(d.month).padStart(2,'0')}-${String(d.day).padStart(2,'0')}`===today}).length,waiting:tickets.filter(t=>t.status==='waiting').length,nowServing:tickets.filter(t=>t.status==='called'&&Date.now()-new Date(t.called_at).getTime()<60000).at(-1)?.number||null,mine,wall});
     }
     if(req.method==='POST'&&action==='ticket'){
       if(!issuing)return response(res,403,{error:'Tickets open at 7:00 p.m. Botswana time.'});
