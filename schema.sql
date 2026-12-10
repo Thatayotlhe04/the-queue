@@ -40,6 +40,9 @@ returns public.queue_tickets language plpgsql security definer set search_path =
 declare v_ticket public.queue_tickets;
 begin
   perform pg_advisory_xact_lock(hashtext('queue-call'));
+  if exists (select 1 from public.queue_tickets where called_at > now() - interval '60 seconds') then
+    return null;
+  end if;
   update public.queue_tickets set status='missed'
     where status='called' and called_at < now() - interval '60 seconds';
   update public.queue_tickets set status='called', called_at=now()
