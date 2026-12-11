@@ -1,1 +1,54 @@
-{"version":2,"rewrites":[{"source":"/privacy","destination":"/privacy.html"},{"source":"/cookies","destination":"/cookies.html"},{"source":"/terms","destination":"/terms.html"},{"source":"/shop","destination":"/shop.html"}]}
+{
+  "version": 2,
+  "rewrites": [
+    {
+      "source": "/privacy",
+      "destination": "/privacy.html"
+    },
+    {
+      "source": "/cookies",
+      "destination": "/cookies.html"
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms.html"
+    },
+    {
+      "source": "/shop",
+      "destination": "/shop.html"
+    },
+    {
+      "source": "/certificate",
+      "destination": "/certificate.html"
+    }
+  ],
+  "functions": {
+    "api/certificate.js": {
+      "includeFiles": "NotoSans-Regular.ttf",
+      "maxDuration": 30
+    }
+  },
+  "headers": [
+    {
+      "source": "/certificate",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+        }
+      ]
+    }
+  ]
+}
