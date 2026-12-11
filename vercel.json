@@ -1,1 +1,1 @@
-{"version":2,"rewrites":[{"source":"/privacy","destination":"/privacy.html"},{"source":"/cookies","destination":"/cookies.html"},{"source":"/terms","destination":"/terms.html"}]}
+{"version":2,"rewrites":[{"source":"/privacy","destination":"/privacy.html"},{"source":"/cookies","destination":"/cookies.html"},{"source":"/terms","destination":"/terms.html"},{"source":"/shop","destination":"/shop.html"}]}
